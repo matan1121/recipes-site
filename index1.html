@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<title>אתר המתכונים של סבתא גאולה</title>
+
+<style>
+body {
+  font-family: Arial;
+  direction: rtl;
+  margin: 0;
+  background: #f4f7fb;
+}
+
+header {
+  background: linear-gradient(90deg,#6c5ce7,#a29bfe);
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+
+.profile {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  border: 4px solid white;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  background: #a29bfe;
+  padding: 12px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.container {
+  padding: 20px;
+}
+
+.category-image {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  background: #eee;
+  border-radius: 12px;
+}
+
+.recipe-img {
+  width: 250px;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+
+.intro {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  line-height: 2;
+  font-size: 18px;
+}
+
+.intro h2 {
+  font-size: 28px;
+}
+
+button {
+  background: #00b894;
+  color: white;
+  border: none;
+  padding: 8px;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+.form-box {
+  background: #fff;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+<img src="mom.png" class="profile">
+<h1>אתר המתכונים של סבתא גאולה</h1>
+</header>
+
+<nav>
+<a href="#" onclick="renderHome()">דף הבית</a>
+<a href="#" onclick="showCategory('kubbeh')">קובות</a>
+<a href="#" onclick="showCategory('salads')">סלטים</a>
+<a href="#" onclick="showCategory('cakes')">עוגות</a>
+</nav>
+
+<div class="container" id="content"></div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem('recipesData')) || {
+  kubbeh: [],
+  salads: [],
+  cakes: []
+};
+
+function saveData(){
+  localStorage.setItem('recipesData', JSON.stringify(data));
+}
+
+function getTitle(c){
+  return c==='kubbeh'?'קובות':c==='salads'?'סלטים':'עוגות';
+}
+
+const categoryImages = {
+  kubbeh: ["kubbeh_beet.jpg"],
+  salads: [
+    "https://images.unsplash.com/photo-1551248429-40975aa4de74"
+  ],
+  cakes: [
+    "https://images.unsplash.com/photo-1603532648955-039310d9ed75"
+  ]
+};
+
+function renderHome(){
+document.getElementById('content').innerHTML = `
+<div class="intro">
+<h2>ברוכים הבאים לאתר</h2>
+<p>
+שמי גאולה דוד כהן , אמא , אישה , וסבתא לנכדיי החמודים.<br><br>
+תמיד רציתי להוריש לילדיי ונכדיי את המתכונים הטובים מבית אמי היקרה , מתכונים שלא קיימים בשום מקום אחר, ורק אצלי תהנו מהם.<br><br>
+מתכונים מלאים באהבה , מתכונים מהירים ומתכונים ארוכים כול אחד ובחירתו.<br><br>
+וכמובן לא לשכוח את החלק המתוק שבו אני אלופה ואוהבת מאוד, את העוגות שאני מכינה קבוע בימי שישי לבעלי .<br><br>
+מקווה שתהנו מכלל המתכונים<br>
+אוהבת.
+</p>
+</div>`;
+}
+
+function showCategory(category){
+document.getElementById('content').innerHTML = `
+<h2>${getTitle(category)}</h2>
+
+<img class="category-image" src="${categoryImages[category][0]}">
+
+<div id="recipes"></div>
+
+<div class="form-box">
+<h3>הוסף / ערוך מתכון</h3>
+<input id="name" placeholder="שם">
+<input id="image" placeholder="קישור לתמונה">
+<textarea id="desc" placeholder="תיאור"></textarea>
+<button onclick="saveRecipe('${category}')">שמור</button>
+</div>
+`;
+
+renderRecipes(category);
+}
+
+let editIndex = null;
+
+function saveRecipe(category){
+let n=name.value.trim(), i=image.value.trim(), d=desc.value.trim();
+if(!n||!i||!d) return alert('מלא הכל');
+
+if(editIndex !== null){
+  data[category][editIndex] = {name:n,image:i,desc:d};
+  editIndex = null;
+}else{
+  data[category].push({name:n,image:i,desc:d});
+}
+
+saveData();
+showCategory(category);
+}
+
+function renderRecipes(category){
+let c=document.getElementById('recipes');
+c.innerHTML='';
+
+data[category].forEach((r,i)=>{
+c.innerHTML+=`
+<div class="card">
+<h3 onclick="openRecipe('${category}',${i})" style="cursor:pointer">
+${r.name}
+</h3>
+<button onclick="startEdit('${category}',${i})">ערוך</button>
+<button onclick="deleteRecipe('${category}',${i})">מחק</button>
+</div>`;
+});
+}
+
+function startEdit(category,i){
+let r=data[category][i];
+name.value = r.name;
+image.value = r.image;
+desc.value = r.desc;
+editIndex = i;
+}
+
+function openRecipe(category,index){
+let r=data[category][index];
+
+document.getElementById('content').innerHTML=`
+<button onclick="showCategory('${category}')">חזור</button>
+
+<div class="card">
+<h2>${r.name}</h2>
+<img class="recipe-img" src="${r.image}">
+<p>${r.desc}</p>
+</div>`;
+}
+
+function deleteRecipe(category,i){
+data[category].splice(i,1);
+saveData();
+showCategory(category);
+}
+
+renderHome();
+
+</script>
+
+</body>
+</html>
